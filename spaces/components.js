@@ -42,7 +42,6 @@ export function row(title, url, tab, { onOpen, onClose }) {
 const text = (className, textContent) => Object.assign(document.createElement("div"), { className, textContent });
 export const heading = (content) => text("folder", content);
 
-// Arc のフォルダのように、見出しを押すと中身を畳む。
 function toggle(content, open, onToggle) {
   const button = Object.assign(document.createElement("button"), { className: "folder toggle", textContent: content, onclick: onToggle });
   button.setAttribute("aria-expanded", open);
@@ -107,7 +106,7 @@ function pullItems(pulls, tabs, actions) {
   return list;
 }
 
-// Arc のサイドバーのように、見た順に並べる。全部出すと埋もれるので新しいものだけ。
+// 全部出すと埋もれるので、新しいものだけ出す。
 const RECENT = 20;
 // kept は前回の並び（タブの id）。閉じた行の下が詰まるだけにして、× を続けて押せるようにする。
 export function recentOrder(tabs, kept = []) {
