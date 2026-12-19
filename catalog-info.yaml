@@ -1,0 +1,20 @@
+# This repository's entities in boykush's Backstage catalog, found on main by its
+# GitHub discovery (boykush/infrastructure-as-code's applications/backstage/).
+# How an entity is written — which edges to draw, what a tag means — is set in
+# the skill catalog-entity (boykush/backstage-app's plugin catalog-remote-mcp).
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: chrome-spaces
+  description: >-
+    ブックマークバーのフォルダを作業場所として切り替える、個人用の Chrome のサイドパネル拡張機能
+  tags:
+    - javascript
+spec:
+  type: repository
+  lifecycle: production
+  owner: user:boykush
+  system: product
+  dependsOn:
+    - component:adr
+    - component:workflows
