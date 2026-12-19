@@ -1,4 +1,4 @@
-// Arc の Archive のように、しばらく見ていないタブを閉じて、後から開き直せるよう記録する。
+// しばらく見ていないタブを閉じて、後から開き直せるよう記録する。
 export const HOURS = [12, 24, 24 * 7, 24 * 30];
 export const DEFAULT_HOURS = HOURS[0];
 const LIMIT = 200;
