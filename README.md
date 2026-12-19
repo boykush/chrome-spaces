@@ -50,10 +50,10 @@ pull したら `chrome://extensions` で Spaces の再読み込みボタン（�
 
 ## 開発
 
-見た目を変えるときは Storybook で、仕様として守りたい見た目を確かめる。模擬データで動くので、ブックマークやタブには触らない。Node は `mise.toml` が持つ。
+見た目を変えるときは Storybook で、仕様として守りたい見た目を確かめる。模擬データで動くので、ブックマークやタブには触らない。Node と pnpm は `mise.toml` が持つ。
 
 ```sh
 mise install
-npm ci
-npm run storybook   # http://localhost:6006
+pnpm install
+pnpm storybook   # http://localhost:6006
 ```

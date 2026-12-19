@@ -1,0 +1,3 @@
+# esbuild の postinstall は platform のバイナリを確かめるだけで、バイナリは optional dependency で入る。
+allowBuilds:
+  esbuild: false
