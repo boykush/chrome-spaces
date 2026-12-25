@@ -7,9 +7,9 @@
     "build": "storybook build"
   },
   "devDependencies": {
-    "@storybook/html-vite": "11.0.3",
+    "@storybook/html-vite": "11.1.0",
     "simple-icons": "16.40.0",
-    "storybook": "11.0.3",
+    "storybook": "11.1.0",
     "vite": "8.4.2"
   }
 }
