@@ -19,6 +19,8 @@ export function row(title, url, tab, { onOpen, onClose }) {
   el.tabIndex = 0;
   el.title = title;
   const icon = document.createElement("img");
+  // 画像はそれだけでドラッグできてしまうので、行ごとドラッグされるようにする。
+  icon.draggable = false;
   icon.src = chrome.runtime.getURL(`/_favicon/?pageUrl=${encodeURIComponent(url)}&size=32`);
   const label = document.createElement("span");
   label.className = "title";
@@ -117,15 +119,24 @@ export function recentOrder(tabs, kept = []) {
   return [...held, ...rest].slice(0, RECENT);
 }
 
+// ページのリンクなど、ほかから来たドラッグと区別する。
+const TAB = "application/x-spaces-tab";
+
 export function recentList(recent, { onOpen, onClose }) {
   if (!recent.length) return [];
   return [heading("最近のタブ"), ...recent.map((tab) => {
     const url = tab.pendingUrl || tab.url || "";
-    return row(tab.title || url, url, tab, { onOpen: () => onOpen(tab), onClose: () => onClose(tab) });
+    const el = row(tab.title || url, url, tab, { onOpen: () => onOpen(tab), onClose: () => onClose(tab) });
+    el.draggable = true;
+    el.ondragstart = ({ dataTransfer }) => {
+      dataTransfer.setData(TAB, tab.id);
+      dataTransfer.effectAllowed = "move";
+    };
+    return el;
   })];
 }
 
-export function spaceButtons(spaces, currentId, onSelect) {
+export function spaceButtons(spaces, currentId, { onSelect, onDropTab }) {
   return spaces.map(({ id, title }) => {
     const button = document.createElement("button");
     const { icon, label } = splitTitle(title);
@@ -134,6 +145,18 @@ export function spaceButtons(spaces, currentId, onSelect) {
     button.setAttribute("aria-label", label);
     button.setAttribute("aria-pressed", id === currentId);
     button.onclick = () => onSelect(id);
+    button.ondragover = (event) => {
+      if (!event.dataTransfer.types.includes(TAB)) return;
+      event.preventDefault();
+      button.classList.add("drop");
+    };
+    button.ondragleave = () => button.classList.remove("drop");
+    button.ondrop = (event) => {
+      event.preventDefault();
+      button.classList.remove("drop");
+      const tabId = event.dataTransfer.getData(TAB);
+      if (tabId) onDropTab(Number(tabId), id);
+    };
     return button;
   });
 }

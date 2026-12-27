@@ -97,6 +97,13 @@ async function closePin(bookmark) {
 
 const bookmarksIn = (folder) => folder.children.flatMap((node) => node.url ? [node] : bookmarksIn(node));
 
+let statusTimer;
+function showStatus(message) {
+  clearTimeout(statusTimer);
+  $("status").textContent = message;
+  statusTimer = setTimeout(() => { $("status").textContent = ""; }, 4000);
+}
+
 // ピンのタブは残し、同じ URL のタブを閉じてから、残りをサイトごとのタブグループにまとめる。
 async function tidy() {
   const [{ space, tabs, pins }, groups] = await Promise.all([load(), chrome.tabGroups.query({ windowId })]);
@@ -108,14 +115,18 @@ async function tidy() {
     if (!groupId) await chrome.tabGroups.update(id, { title });
   }
   const done = [plan.close.length && `重複 ${plan.close.length} 枚を閉じました`, plan.group.length && `${plan.group.length} グループにまとめました`];
-  $("status").textContent = done.filter(Boolean).join("、") || "片付けるタブはありません";
-  setTimeout(() => { $("status").textContent = ""; }, 4000);
+  showStatus(done.filter(Boolean).join("、") || "片付けるタブはありません");
 }
 $("tidy").onclick = inOrder(tidy);
 
 async function selectSpace(id) {
   await chrome.storage.session.set({ [currentKey]: id });
   await refreshPulls(MINUTE);
+}
+
+async function moveTab(tabId, { id, title }) {
+  await chrome.runtime.sendMessage({ type: "move-tab", tabId, spaceId: id });
+  showStatus(`${title} へ移しました`);
 }
 
 // 二本指の横スワイプで隣の Space へ。慣性で続くイベントで2つ進まないよう、途切れるまで次を受けない。
@@ -162,7 +173,10 @@ $("recent").onmouseleave = () => refresh();
 async function render() {
   renderArchive();
   const { spaces, space, tabs, pins, owners, pulls } = await load();
-  $("spaces").replaceChildren(...spaceButtons(spaces, space?.id, selectSpace));
+  $("spaces").replaceChildren(...spaceButtons(spaces, space?.id, {
+    onSelect: selectSpace,
+    onDropTab: (tabId, spaceId) => moveTab(tabId, spaces.find((s) => s.id === spaceId)),
+  }));
   $("spaces").querySelector("[aria-pressed=true]")?.scrollIntoView({ inline: "nearest", block: "nearest" });
   $("current").textContent = space?.title ?? "";
   $("current").onclick = () => $("editor").hidden ? openEditor(space) : closeEditor();

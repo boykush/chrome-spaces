@@ -53,6 +53,7 @@ export const Spaceの編集 = {
 export const 最近のタブ = { args: { state: recent } };
 
 // 最近のタブは、開いた（または最初に見た）Space ごとに分かれる。まだどこでも見ていないタブはどの Space にも出る。
+// 行を下端の Space のアイコンへドラッグすると、その Space へ移る。
 export const Spaceごとの最近のタブ = { name: "Space ごとの最近のタブ", args: { state: recentBySpace } };
 
 // 🗄️ で、しばらく見ていないので閉じたタブを新しい順に出す。押すと開き直し、一覧から外れる。

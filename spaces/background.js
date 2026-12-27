@@ -75,6 +75,22 @@ chrome.tabs.onUpdated.addListener(inOrder(async (tabId, { url }) => {
   ]);
   if (owners[tabId]) await chrome.storage.local.set({ ownerByUrl: remember(ownerByUrl, url, owners[tabId]) });
 }));
+// パネルで別の Space へ移したタブ。ほかの記録と書き込みがぶつからないよう、パネルではなくここで書く。
+const move = inOrder(async ({ tabId, spaceId }, reply) => {
+  const [tab, { owners }, { ownerByUrl }] = await Promise.all([
+    chrome.tabs.get(tabId),
+    chrome.storage.session.get({ owners: {} }),
+    chrome.storage.local.get({ ownerByUrl: {} }),
+  ]);
+  await chrome.storage.session.set({ owners: { ...owners, [tabId]: spaceId } });
+  await chrome.storage.local.set({ ownerByUrl: remember(ownerByUrl, tab.url, spaceId) });
+  reply(true);
+});
+chrome.runtime.onMessage.addListener((message, sender, reply) => {
+  if (message.type !== "move-tab") return;
+  move(message, reply);
+  return true;
+});
 chrome.tabs.onRemoved.addListener(inOrder(async (tabId) => {
   const { owners: { [tabId]: _, ...owners } } = await chrome.storage.session.get({ owners: {} });
   await chrome.storage.session.set({ owners });
