@@ -100,7 +100,7 @@ function pullItems(pulls, tabs, actions) {
   const groups = [["review", "レビュー依頼", pulls.review], ["mine", "自分の PR", pulls.mine]].filter(([, , items]) => items.length || !failed);
   const list = groups.flatMap(([key, name, items]) => {
     const open = !actions.collapsed[key];
-    return [toggle(`${name} ${items.length}`, open, () => actions.onToggle(key)), ...(open ? items.map((item) => pullRow(item, tabs, actions)) : [])];
+    return [toggle(`${name} ${pulls.counts?.[key] ?? items.length}`, open, () => actions.onToggle(key)), ...(open ? items.map((item) => pullRow(item, tabs, actions)) : [])];
   });
   if (failed) list.push(note("GitHub の PR を更新できませんでした"));
   return list;
