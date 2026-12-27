@@ -80,7 +80,7 @@ export const recentBySpace = {
   owners: { 1: "a", 2: "a", 3: "a", 4: "a", 5: "a", 6: "a", 7: "a", 8: "a", 9: "a", 10: "b" },
 };
 
-// 畳んだ見出しは件数だけを残す。PR が多くても、下の最近のタブが見える。
+// 畳んだ見出しは件数だけを残す。件数は、一覧に並べる25件を超えても総数を出す。PR が多くても、下の最近のタブが見える。
 export const collapsedPulls = {
   ...recent,
   pullSpaces: { a: true },
@@ -88,6 +88,7 @@ export const collapsedPulls = {
   pulls: {
     status: "ok",
     review: [pull("app", 31, "検索結果を日付で絞る"), pull("app", 30, "ログの出力先を変える")],
-    mine: Array.from({ length: 12 }, (_, n) => pull("dotfiles", 610 + n, `自分の PR その${n + 1}`)),
+    mine: Array.from({ length: 25 }, (_, n) => pull("dotfiles", 610 + n, `自分の PR その${n + 1}`)),
+    counts: { review: 2, mine: 61 },
   },
 };
