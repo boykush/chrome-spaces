@@ -24,12 +24,20 @@ export function mockChrome({ spaces, tabs = [], pins = {}, owners = {}, pulls, p
     open = open.map((tab) => tab.id === id ? { ...tab, active: true, lastAccessed: Date.now() } : { ...tab, active: false });
     on.onActivated.emit();
   };
+  const session = area({ pins, owners, ...(pulls && { pulls: { at: Date.now(), ...pulls } }) });
   return {
     windows: { getCurrent: async () => ({ id: 1 }) },
-    runtime: { getURL: favicon },
+    runtime: {
+      getURL: favicon,
+      // background.js の代わりに、タブの持ち主を書き換える。
+      sendMessage: async ({ tabId, spaceId }) => {
+        const state = await session.get({ owners: {} });
+        await session.set({ owners: { ...state.owners, [tabId]: spaceId } });
+      },
+    },
     permissions: { request: async () => true },
     storage: {
-      session: area({ pins, owners, ...(pulls && { pulls: { at: Date.now(), ...pulls } }) }),
+      session,
       local: area({ pullSpaces, pullsCollapsed, archived }),
     },
     bookmarks: {
